@@ -7,9 +7,43 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { Plus, Trash2, FileText, Calendar, User, MapPin, Phone, Package } from "lucide-react"
+import { Plus, Trash2, FileText, Calendar, User, MapPin, Phone, Package, ClipboardList } from "lucide-react"
 import { createInvoice } from "@/lib/invoice-service"
 import { useToast } from "@/hooks/use-toast"
+
+const PRODUCT_TEMPLATES: { category: string; items: InvoiceItem[] }[] = [
+  {
+    category: "Linen - White",
+    items: [
+      { item_name: "Fitted Sheet TC 300 Plain White 180x200x30", quantity: 12, unit_price: 385000 },
+      { item_name: "Duvet Cover TC 300 Plain White 240x230", quantity: 12, unit_price: 535000 },
+      { item_name: "Pillow Case TC 300 Plain White 50x75", quantity: 72, unit_price: 75000 },
+    ],
+  },
+  {
+    category: "Towel - Camel",
+    items: [
+      { item_name: "Bath Towel Plain Camel 68x140", quantity: 12, unit_price: 127500 },
+      { item_name: "Hand Towel Plain Camel 40x70", quantity: 12, unit_price: 48000 },
+      { item_name: "Face Towel Plain Camel 30x30", quantity: 12, unit_price: 16000 },
+    ],
+  },
+  {
+    category: "Towel - Grey",
+    items: [
+      { item_name: "Bath Towel Plain Grey 68x140", quantity: 12, unit_price: 125000 },
+      { item_name: "Hand Towel Plain Grey 40x70", quantity: 12, unit_price: 48000 },
+      { item_name: "Face Towel Plain Grey 30x30", quantity: 12, unit_price: 15000 },
+    ],
+  },
+  {
+    category: "Towel - White",
+    items: [
+      { item_name: "Hand Towel Plain White 40x70", quantity: 12, unit_price: 38000 },
+      { item_name: "Face Towel Plain White 30x30", quantity: 12, unit_price: 15000 },
+    ],
+  },
+]
 
 type InvoiceItem = {
   item_name: string
@@ -35,6 +69,30 @@ export function EnhancedInvoiceForm({ onInvoiceCreated }: InvoiceFormProps) {
 
   const addItem = () => {
     setItems([...items, { item_name: "", quantity: 1, unit_price: 0 }])
+  }
+
+  const [showTemplates, setShowTemplates] = useState(false)
+
+  const loadTemplate = (categoryItems: InvoiceItem[]) => {
+    const hasEmptyFirst = items.length === 1 && !items[0].item_name && items[0].unit_price === 0
+    if (hasEmptyFirst) {
+      setItems([...categoryItems])
+    } else {
+      setItems([...items, ...categoryItems])
+    }
+    toast({
+      title: "Template Dimuat",
+      description: `${categoryItems.length} item berhasil ditambahkan`,
+    })
+  }
+
+  const loadAllTemplates = () => {
+    const allItems = PRODUCT_TEMPLATES.flatMap((t) => t.items)
+    setItems([...allItems])
+    toast({
+      title: "Semua Template Dimuat",
+      description: `${allItems.length} item berhasil ditambahkan`,
+    })
   }
 
   const removeItem = (index: number) => {
@@ -241,15 +299,66 @@ export function EnhancedInvoiceForm({ onInvoiceCreated }: InvoiceFormProps) {
                   </div>
                   <h3 className="text-xl font-bold text-gray-800">Daftar Item</h3>
                 </div>
-                <Button
-                  type="button"
-                  onClick={addItem}
-                  className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 shadow-lg"
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Tambah Item
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    onClick={() => setShowTemplates(!showTemplates)}
+                    className="bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 shadow-lg"
+                  >
+                    <ClipboardList className="h-4 w-4 mr-2" />
+                    Template Produk
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={addItem}
+                    className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 shadow-lg"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Tambah Item
+                  </Button>
+                </div>
               </div>
+
+              {/* Template Selection */}
+              {showTemplates && (
+                <div className="mb-6 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-xl p-5 border border-purple-200">
+                  <div className="flex justify-between items-center mb-4">
+                    <h4 className="text-lg font-bold text-purple-800">Pilih Template Produk</h4>
+                    <Button
+                      type="button"
+                      onClick={loadAllTemplates}
+                      size="sm"
+                      className="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 shadow-md"
+                    >
+                      Muat Semua Template
+                    </Button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    {PRODUCT_TEMPLATES.map((template, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => loadTemplate(template.items)}
+                        className="text-left p-4 bg-white rounded-lg border border-purple-200 hover:border-purple-400 hover:shadow-md transition-all duration-200 group"
+                      >
+                        <div className="font-bold text-purple-700 group-hover:text-purple-900 mb-2">
+                          {template.category}
+                        </div>
+                        <div className="space-y-1">
+                          {template.items.map((item, i) => (
+                            <div key={i} className="text-xs text-gray-500 truncate">
+                              {item.item_name}
+                            </div>
+                          ))}
+                        </div>
+                        <div className="mt-2 text-xs font-semibold text-purple-500">
+                          {template.items.length} item
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               <div className="space-y-4">
                 {items.map((item, index) => (
