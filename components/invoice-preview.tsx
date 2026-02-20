@@ -3,7 +3,7 @@
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Download } from "lucide-react"
-import type { InvoiceWithItems } from "@/lib/supabase"
+import type { InvoiceWithItems } from "@/lib/database"
 
 type InvoicePreviewProps = {
   invoice: InvoiceWithItems

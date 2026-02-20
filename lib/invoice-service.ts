@@ -1,29 +1,6 @@
-import { supabase, type InvoiceWithItems } from "./supabase"
+import type { InvoiceWithItems } from "./database"
 
-export async function generateInvoiceNumber(): Promise<string> {
-  const year = new Date().getFullYear()
-  const { data, error } = await supabase
-    .from("invoices")
-    .select("invoice_number")
-    .like("invoice_number", `INV-${year}-%`)
-    .order("invoice_number", { ascending: false })
-    .limit(1)
-
-  if (error) {
-    console.error("Error fetching last invoice number:", error)
-    return `INV-${year}-001`
-  }
-
-  if (!data || data.length === 0) {
-    return `INV-${year}-001`
-  }
-
-  const lastNumber = data[0].invoice_number
-  const numberPart = Number.parseInt(lastNumber.split("-")[2])
-  const nextNumber = (numberPart + 1).toString().padStart(3, "0")
-
-  return `INV-${year}-${nextNumber}`
-}
+export type { InvoiceWithItems }
 
 export async function createInvoice(invoiceData: {
   invoice_date: string
@@ -32,51 +9,24 @@ export async function createInvoice(invoiceData: {
   recipient_contact: string
   items: Array<{
     item_name: string
+    size: string
     quantity: number
     unit_price: number
   }>
 }): Promise<InvoiceWithItems | null> {
   try {
-    const invoice_number = await generateInvoiceNumber()
+    const res = await fetch("/api/invoices", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(invoiceData),
+    })
 
-    // Calculate totals
-    const subtotal = invoiceData.items.reduce((sum, item) => sum + item.quantity * item.unit_price, 0)
-
-    // Create invoice
-    const { data: invoice, error: invoiceError } = await supabase
-      .from("invoices")
-      .insert({
-        invoice_number,
-        invoice_date: invoiceData.invoice_date,
-        recipient_name: invoiceData.recipient_name,
-        recipient_address: invoiceData.recipient_address,
-        recipient_contact: invoiceData.recipient_contact,
-        subtotal,
-        total: subtotal,
-        status: "completed",
-      })
-      .select()
-      .single()
-
-    if (invoiceError) throw invoiceError
-
-    // Create invoice items
-    const itemsToInsert = invoiceData.items.map((item) => ({
-      invoice_id: invoice.id,
-      item_name: item.item_name,
-      quantity: item.quantity,
-      unit_price: item.unit_price,
-      total_price: item.quantity * item.unit_price,
-    }))
-
-    const { data: items, error: itemsError } = await supabase.from("invoice_items").insert(itemsToInsert).select()
-
-    if (itemsError) throw itemsError
-
-    return {
-      ...invoice,
-      invoice_items: items,
+    if (!res.ok) {
+      const err = await res.json()
+      throw new Error(err.error || "Failed to create invoice")
     }
+
+    return await res.json()
   } catch (error) {
     console.error("Error creating invoice:", error)
     return null
@@ -84,36 +34,31 @@ export async function createInvoice(invoiceData: {
 }
 
 export async function getInvoices(): Promise<InvoiceWithItems[]> {
-  const { data, error } = await supabase
-    .from("invoices")
-    .select(`
-      *,
-      invoice_items (*)
-    `)
-    .order("created_at", { ascending: false })
+  try {
+    const res = await fetch("/api/invoices")
 
-  if (error) {
+    if (!res.ok) {
+      throw new Error("Failed to fetch invoices")
+    }
+
+    return await res.json()
+  } catch (error) {
     console.error("Error fetching invoices:", error)
     return []
   }
-
-  return data || []
 }
 
 export async function getInvoiceById(id: string): Promise<InvoiceWithItems | null> {
-  const { data, error } = await supabase
-    .from("invoices")
-    .select(`
-      *,
-      invoice_items (*)
-    `)
-    .eq("id", id)
-    .single()
+  try {
+    const res = await fetch(`/api/invoices/${id}`)
 
-  if (error) {
+    if (!res.ok) {
+      throw new Error("Failed to fetch invoice")
+    }
+
+    return await res.json()
+  } catch (error) {
     console.error("Error fetching invoice:", error)
     return null
   }
-
-  return data
 }

@@ -1,6 +1,6 @@
 "use client"
 
-import type { InvoiceWithItems } from "./supabase"
+import type { InvoiceWithItems } from "./database"
 
 export function generateEnhancedInvoicePDF(invoice: InvoiceWithItems) {
   const formatCurrency = (amount: number) => {
@@ -414,6 +414,7 @@ export function generateEnhancedInvoicePDF(invoice: InvoiceWithItems) {
               <thead>
                 <tr>
                   <th>Item</th>
+                  <th class="text-center">Ukuran</th>
                   <th class="text-center">Qty</th>
                   <th class="text-right">Harga Satuan</th>
                   <th class="text-right">Total</th>
@@ -425,6 +426,7 @@ export function generateEnhancedInvoicePDF(invoice: InvoiceWithItems) {
                     (item) => `
                   <tr>
                     <td class="item-name">${item.item_name}</td>
+                    <td class="text-center"><span style="font-family: monospace; background: #f3f4f6; padding: 2px 8px; border-radius: 4px; font-size: 13px; color: #4b5563;">${item.size || "-"}</span></td>
                     <td class="text-center quantity">${item.quantity}</td>
                     <td class="text-right price">${formatCurrency(item.unit_price)}</td>
                     <td class="text-right price" style="font-weight: 700; font-size: 16px;">${formatCurrency(item.total_price)}</td>

@@ -3,7 +3,7 @@
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Download, Printer } from "lucide-react"
-import type { InvoiceWithItems } from "@/lib/supabase"
+import type { InvoiceWithItems } from "@/lib/database"
 
 type InvoicePreviewProps = {
   invoice: InvoiceWithItems
@@ -103,7 +103,8 @@ export function EnhancedInvoicePreview({ invoice, onDownloadPDF }: InvoicePrevie
                   <thead className="bg-gradient-to-r from-orange-100 to-amber-100">
                     <tr>
                       <th className="px-6 py-4 text-left font-bold text-gray-800">Item</th>
-                      <th className="px-6 py-4 text-center font-bold text-gray-800">Qty</th>
+                      <th className="px-4 py-4 text-center font-bold text-gray-800">Ukuran</th>
+                      <th className="px-4 py-4 text-center font-bold text-gray-800">Qty</th>
                       <th className="px-6 py-4 text-right font-bold text-gray-800">Harga Satuan</th>
                       <th className="px-6 py-4 text-right font-bold text-gray-800">Total</th>
                     </tr>
@@ -112,7 +113,14 @@ export function EnhancedInvoicePreview({ invoice, onDownloadPDF }: InvoicePrevie
                     {invoice.invoice_items.map((item, index) => (
                       <tr key={index} className="border-b border-gray-100 hover:bg-orange-50 transition-colors">
                         <td className="px-6 py-4 font-medium text-gray-800">{item.item_name}</td>
-                        <td className="px-6 py-4 text-center font-semibold text-blue-600">{item.quantity}</td>
+                        <td className="px-4 py-4 text-center">
+                          {item.size ? (
+                            <span className="font-mono text-sm bg-gray-100 text-gray-600 px-2 py-1 rounded">{item.size}</span>
+                          ) : (
+                            <span className="text-gray-400">-</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-4 text-center font-semibold text-blue-600">{item.quantity}</td>
                         <td className="px-6 py-4 text-right text-gray-700">{formatCurrency(item.unit_price)}</td>
                         <td className="px-6 py-4 text-right font-bold text-green-600">
                           {formatCurrency(item.total_price)}

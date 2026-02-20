@@ -6,7 +6,7 @@ import { EnhancedInvoiceForm } from "@/components/enhanced-invoice-form"
 import { EnhancedInvoicePreview } from "@/components/enhanced-invoice-preview"
 import { EnhancedInvoiceHistory } from "@/components/enhanced-invoice-history"
 import { generateEnhancedInvoicePDF } from "@/lib/enhanced-pdf-generator"
-import type { InvoiceWithItems } from "@/lib/supabase"
+import type { InvoiceWithItems } from "@/lib/database"
 import { Toaster } from "@/components/ui/toaster"
 
 export default function HomePage() {

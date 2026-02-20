@@ -1,6 +1,6 @@
 "use client"
 
-import type { InvoiceWithItems } from "./supabase"
+import type { InvoiceWithItems } from "./database"
 
 export function generateInvoicePDF(invoice: InvoiceWithItems) {
   const formatCurrency = (amount: number) => {

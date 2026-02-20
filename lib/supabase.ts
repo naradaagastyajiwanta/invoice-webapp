@@ -23,6 +23,7 @@ export type InvoiceItem = {
   id: string
   invoice_id: string
   item_name: string
+  size: string | null
   quantity: number
   unit_price: number
   total_price: number
